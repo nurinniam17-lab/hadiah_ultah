@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBD Hadiah!</title>
+    <style>
+        :root {
+            --primary-green: #538135;
+            --light-green: #A8D08D;
+            --glow-color: rgba(168, 208, 141, 0.6);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+            color: white;
+            /* Font Comic Sans sesuai request */
+            font-family: "Comic Sans MS", "Comic Sans", cursive;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+        }
+
+        /* Background Bintang & Love */
+        .stars {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+        }
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: twinkle var(--duration) infinite;
+        }
+        .heart {
+            position: absolute;
+            color: rgba(255, 105, 180, 0.6);
+            font-size: 15px;
+            animation: float 5s infinite linear;
+            z-index: -1;
+        }
+
+        @keyframes twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+        @keyframes float {
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Box Bercahaya (Glowing) */
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 20px;
+            backdrop-filter: blur(8px);
+            max-width: 400px;
+            width: 90%;
+            border: 2px solid var(--light-green);
+            box-shadow: 0 0 20px var(--glow-color), inset 0 0 10px var(--glow-color);
+            transition: all 0.5s ease;
+        }
+
+        .hidden { display: none; }
+
+        input.pw-box {
+            width: 40px;
+            height: 50px;
+            font-size: 24px;
+            text-align: center;
+            margin: 5px;
+            border-radius: 8px;
+            border: 2px solid var(--light-green);
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            font-family: "Comic Sans MS", cursive;
+        }
+
+        button {
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+            font-family: "Comic Sans MS", cursive;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: 0.3s;
+        }
+        button:hover { 
+            background: var(--light-green);
+            transform: scale(1.05);
+        }
+
+        /* Grid Game */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .card {
+            height: 70px;
+            background: var(--light-green);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+            cursor: pointer;
+        }
+        .card.flipped { background: white; }
+
+        /* Kue & Lilin */
+        .cake-container {
+            font-size: 100px;
+            position: relative;
+            margin: 20px 0;
+            display: inline-block;
+        }
+        .flame {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 40px;
+            animation: flicker 0.6s infinite alternate;
+        }
+        @keyframes flicker {
+            0% { transform: translateX(-50%) scale(1) rotate(-2deg); opacity: 0.8; }
+            100% { transform: translateX(-52%) scale(1.1) rotate(2deg); opacity: 1; }
+        }
+
+        .gift-icon {
+            font-size: 120px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Audio Player (Looping) -->
+    <audio id="hbdMusic" loop>
+        <!-- Ganti src di bawah dengan file MP3 lagu pilihanmu -->
+        <source src="hbd_song.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="stars" id="starContainer"></div>
+
+    <div id="section1" class="container">
+        <h2 style="color: var(--light-green);">Masukkan Password</h2>
+        <p>Petunjuk: Ada _ _ _ _ jam dalam satu tahun</p>
+        <div id="pwInputs">
+            <input type="text" maxlength="1" class="pw-box" onkeyup="moveFocus(this, 'n1')">
+            <input type="text" id="n1" maxlength="1" class="pw-box" onkeyup="moveFocus(this, 'n2')">
+            <input type="text" id="n2" maxlength="1" class="pw-box" onkeyup="moveFocus(this, 'n3')">
+            <input type="text" id="n3" maxlength="1" class="pw-box" onkeyup="checkPassword()">
+        </div>
+        <p id="error" style="color: #ffbaba; font-weight: bold;" class="hidden">Password Salah. Coba lagi</p>
+        <p id="success" style="color: #d4edda;" class="hidden">Password benar!</p>
+    </div>
+
+    <div id="section2" class="container hidden">
+        <h2>Cieee usianya nambah 8760 jam nich..</h2>
+        <p>Mau hadiah ga?</p>
+        <button onclick="goToGame()">Mau</button>
+        <button onclick="showSokAn()">Engga</button>
+    </div>
+
+    <div id="section2b" class="container hidden">
+        <p>cielah sok-sok an gak mau hadiah</p>
+        <button onclick="goToGame()">Ya udah iya, mau</button>
+    </div>
+
+    <div id="section3" class="container hidden">
+        <h2 style="color: var(--light-green);">Memory Game</h2>
+        <p>cocokan gambar-gambar yang sama</p>
+        <div class="grid" id="gameGrid"></div>
+    </div>
+
+    <div id="section4" class="container hidden">
+        <div id="giftStep">
+            <h3>ketuk untuk membuka</h3>
+            <div class="gift-icon" onclick="openGift()">🎁</div>
+        </div>
+        <div id="cakeStep" class="hidden">
+            <p style="color: #ffea00;">Hehe, maaf seadanya aja</p>
+            <div class="cake-container">
+                <span class="flame" id="flame">🔥</span>
+                🎂
+            </div>
+            <br>
+            <button onclick="blowCandle()">Tiup</button>
+        </div>
+    </div>
+
+    <div id="section5" class="container hidden">
+        <h2 style="color: var(--light-green);">Barakallah fi Umrik</h2>
+        <p>Yeiy makin TUA</p>
+        <p>Selamat menjadi dewasa :)</p>
+        <p>Semoga dipermudah segala urusannya</p>
+        <p>Semoga dipermudah menyelesaikan tugas magangnya</p>
+        <p style="font-size: 20px;">Sehat-sehat yaa ❤️</p>
+    </div>
+
+    <script>
+        const audio = document.getElementById('hbdMusic');
+
+        // Bintang & Love
+        const starContainer = document.getElementById('starContainer');
+        function createStars() {
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.width = star.style.height = Math.random() * 3 + 'px';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.setProperty('--duration', Math.random() * 3 + 2 + 's');
+                starContainer.appendChild(star);
+            }
+        }
+        setInterval(() => {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.setProperty('--duration', Math.random() * 3 + 2 + 's');
+            starContainer.appendChild(heart);
+            setTimeout(() => heart.remove(), 5000);
+        }, 700);
+        createStars();
+
+        function moveFocus(current, nextId) {
+            if (current.value.length >= 1) {
+                document.getElementById(nextId)?.focus();
+            }
+        }
+
+        function checkPassword() {
+            const inputs = document.querySelectorAll('.pw-box');
+            let val = "";
+            inputs.forEach(i => val += i.value);
+            if (val === "8760") {
+                audio.play(); // Putar lagu (Looping otomatis aktif)
+                document.getElementById('error').classList.add('hidden');
+                document.getElementById('success').classList.remove('hidden');
+                setTimeout(() => {
+                    document.getElementById('section1').classList.add('hidden');
+                    document.getElementById('section2').classList.remove('hidden');
+                }, 800);
+            } else if (val.length === 4) {
+                document.getElementById('error').classList.remove('hidden');
+                inputs.forEach(i => i.value = "");
+                inputs[0].focus();
+            }
+        }
+
+        function showSokAn() {
+            document.getElementById('section2').classList.add('hidden');
+            document.getElementById('section2b').classList.remove('hidden');
+        }
+
+        function goToGame() {
+            document.getElementById('section2').classList.add('hidden');
+            document.getElementById('section2b').classList.add('hidden');
+            document.getElementById('section3').classList.remove('hidden');
+            setupGame();
+        }
+
+        const emojis = ['😊', '😂', '😎', '🥳', '😍', '🤩'];
+        let cards = [...emojis, ...emojis];
+        let flippedCards = [];
+        let matchedPairs = 0;
+
+        function setupGame() {
+            cards.sort(() => Math.random() - 0.5);
+            const grid = document.getElementById('gameGrid');
+            grid.innerHTML = ''; 
+            cards.forEach((emoji) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.emoji = emoji;
+                card.onclick = () => flipCard(card);
+                grid.appendChild(card);
+            });
+        }
+
+        function flipCard(card) {
+            if (flippedCards.length < 2 && !card.classList.contains('flipped')) {
+                card.classList.add('flipped');
+                card.innerText = card.dataset.emoji;
+                flippedCards.push(card);
+                if (flippedCards.length === 2) {
+                    setTimeout(checkMatch, 700);
+                }
+            }
+        }
+
+        function checkMatch() {
+            if (flippedCards[0].dataset.emoji === flippedCards[1].dataset.emoji) {
+                matchedPairs++;
+                if (matchedPairs === 6) {
+                    setTimeout(() => {
+                        document.getElementById('section3').classList.add('hidden');
+                        document.getElementById('section4').classList.remove('hidden');
+                    }, 500);
+                }
+            } else {
+                flippedCards.forEach(c => {
+                    c.classList.remove('flipped');
+                    c.innerText = "";
+                });
+            }
+            flippedCards = [];
+        }
+
+        function openGift() {
+            document.getElementById('giftStep').classList.add('hidden');
+            document.getElementById('cakeStep').classList.remove('hidden');
+        }
+
+        function blowCandle() {
+            document.getElementById('flame').style.display = 'none';
+            setTimeout(() => {
+                document.getElementById('section4').classList.add('hidden');
+                document.getElementById('section5').classList.remove('hidden');
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
